@@ -1,5 +1,23 @@
 # StatusLab
 
+## Deploy on Render
+
+Create two services from this repository in the same region.
+
+| Setting | Frontend | Backend |
+|---|---|---|
+| Service type | Web Service | Private Service |
+| Runtime | Node | Ruby |
+| Root directory | `frontend` | `backend` |
+| Build command | `npm ci && npm run build` | `bundle install` |
+| Start command | `npm run start` | `bundle exec ruby bin/rails server -b 0.0.0.0 -p 3001` |
+
+Set `NODE_VERSION=22` and `RAILS_URL` to the backend's internal HTTP address on the frontend. Use `/control` as the frontend health check path.
+
+On the backend, set `RAILS_ENV=production`, `SECRET_KEY_BASE`, `STATUSLAB_WRITE_TOKEN`, and `STATUSLAB_DATA_DIR`. Attach a persistent disk and set `STATUSLAB_DATA_DIR` to its mount path to retain settings across deploys.
+
+The frontend builds on startup if its production build is missing. Keep the build command above configured to avoid rebuilding during startup. After deployment, open `/control` on the frontend URL.
+
 StatusLab lets you change the real HTTP response of a public website from a control panel. Rails stores the selected status and delay. Next.js renders the public page using that configuration.
 
 ## Publish with Docker
