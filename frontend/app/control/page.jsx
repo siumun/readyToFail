@@ -39,12 +39,12 @@ export default function Home() {
   async function test() {
     setTesting(true); const start = performance.now();
     let status, error;
-    try { const r = await fetch('/probe?test='+Date.now(),{cache:'no-store',redirect:'manual'}); status = r.type === 'opaqueredirect' ? 'Redirect' : r.status; }
+    try { const r = await fetch('/?test='+Date.now(),{cache:'no-store',redirect:'manual'}); status = r.type === 'opaqueredirect' ? 'Redirect' : r.status; }
     catch { error = true; }
     setResults(old => [{status:error?'Network error':status,ms:Math.round(performance.now()-start),time:new Date().toLocaleTimeString(),id:Date.now()},...old].slice(0,8));
     setTesting(false);
   }
-  async function copy() {try {await navigator.clipboard.writeText(origin+'/probe');setNotice('Endpoint URL copied.')} catch {setNotice('Copy unavailable. Select the endpoint URL below.')} }
+  async function copy() {try {await navigator.clipboard.writeText(origin+'/');setNotice('Website URL copied.')} catch {setNotice('Copy unavailable. Select the website URL above.')} }
   return <div className="shell">
     <aside>
       <div className="brand"><span className="brandmark"><Icon name="pulse" size={25}/></span><span>StatusLab</span></div>
@@ -57,11 +57,12 @@ export default function Home() {
       <div className="content">
         <div className="eyebrow">MONITORING TOOLKIT</div>
         <h1>HTTP control panel</h1>
-        <p className="intro">Simulate HTTP responses and verify how your monitoring tools react.</p>
+        <p className="intro">Change the public website response and verify how your monitoring tools react.</p>
         <section className="endpoint">
           <div className="endpointIcon"><Icon name="globe" size={24}/></div>
-          <div className="endpointInfo"><div className="smallLabel">MONITORING ENDPOINT</div><div className="url">{origin || 'http://localhost:3000'}/probe</div></div>
+          <div className="endpointInfo"><div className="smallLabel">PUBLIC WEBSITE</div><div className="url">{origin || 'http://localhost:3000'}/</div></div>
           <button className="copy" onClick={copy}><Icon name="copy" size={17}/> Copy URL</button>
+          <a className="copy" href="/" target="_blank" rel="noreferrer">View website ↗</a>
         </section>
         <div className="grid">
           <section className="card">
@@ -92,7 +93,7 @@ export default function Home() {
           </section>
         </div>
         <section className="card history"><div className="historyHead"><div><h2>Request history</h2><p>Results from tests in this browser session.</p></div><button className="clear" onClick={()=>setResults([])} disabled={!results.length}>Clear</button></div>
-          {results.length ? <div className="rows">{results.map(r=><div className="row" key={r.id}><span className="method">GET</span><span>/probe</span><b>{r.status}</b><span>{r.ms} ms</span><time>{r.time}</time></div>)}</div> : <div className="empty">No requests yet. Send a test request to see its result here.</div>}
+          {results.length ? <div className="rows">{results.map(r=><div className="row" key={r.id}><span className="method">GET</span><span>/</span><b>{r.status}</b><span>{r.ms} ms</span><time>{r.time}</time></div>)}</div> : <div className="empty">No requests yet. Send a test request to see its result here.</div>}
         </section>
         {notice && <div className="notice" role="status">{notice}</div>}
       </div>

@@ -1,6 +1,6 @@
 class StatusController < ActionController::API
   LOCK = Mutex.new
-  FILE = File.expand_path('../../data/config.json', __dir__)
+  FILE = File.join(ENV.fetch('STATUSLAB_DATA_DIR', File.expand_path('../../data', __dir__)), 'config.json')
   DEFAULT = { 'code' => 200, 'delay_ms' => 0 }.freeze
 
   def show

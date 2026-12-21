@@ -1,12 +1,23 @@
 # StatusLab
 
-A Rails and Next.js playground for verifying HTTP monitoring. Change the active response in the dashboard, then point your monitor at `http://localhost:3000/probe`. Changes persist in `backend/data/config.json`.
+StatusLab lets you change the real HTTP response of a public website from a control panel. Rails stores the selected status and delay. Next.js renders the public page using that configuration.
+
+## Publish with Docker
+
+1. Copy `.env.example` to `.env` and replace both values with long, independently generated random secrets.
+2. Run `docker compose up --build -d`.
+3. Open `http://YOUR_HOST:3000/control`, expand **Write access token**, and enter your token.
+4. Choose a status and apply it. Point your monitoring service at `http://YOUR_HOST:3000/`.
+
+The named volume preserves settings across container restarts. Only the frontend port is published. Put HTTPS and access restrictions for `/control` and `/api/config` behind your reverse proxy before exposing the service to the internet. Keep the write token private. The public root must remain accessible to your monitor.
+
+Configure your reverse proxy to pass through error responses and avoid caching the public root. Some proxies replace 500-series response pages by default.
 
 ## Run locally
 
 Requirements are Ruby 3.2+ with Bundler and Node.js 18.18+ with npm.
 
-In one terminal:
+In the first terminal
 
 ```sh
 cd backend
@@ -14,23 +25,31 @@ bundle install
 bundle exec ruby bin/rails server -p 3001
 ```
 
-In another:
+In the second terminal
 
 ```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Set `RAILS_URL` when starting Next.js if Rails runs elsewhere. The Rails endpoint is also directly available at http://localhost:3001/probe.
+Open `http://localhost:3000/control` for controls and `http://localhost:3000/` for the public response. Set `RAILS_URL` on the Next.js server to change the Rails address. Set `STATUSLAB_WRITE_TOKEN` on Rails to require a token for changes in development too. Production requires both this token and `SECRET_KEY_BASE`.
 
-## Endpoints
+## Behavior
+
+The public page returns the selected HTTP status and waits for the configured delay. For example, selecting 404 returns HTTP 404 with a Not Found page. Selecting 500 returns HTTP 500 with an Internal Server Error page. The control panel remains accessible regardless of the selected status.
+
+Codes 200 through 599 are supported. HTTP 204, 205 and 304 have no response body, so browsers will not display a status page for them. Redirect statuses have no Location header, allowing monitors to observe the selected status directly. Informational 1xx responses cannot serve as the final response.
+
+## API
 
 - `GET /api/config` returns the active code and delay.
-- `PUT /api/config` accepts JSON such as `{"code":503,"delay_ms":500}`.
-- `/probe` returns the configured status after the delay. GET and HEAD are supported, along with other HTTP methods.
-- `/status/404` returns a fixed status from 200 through 599.
+- `PUT /api/config` accepts JSON such as `{"code":503,"delay_ms":500}`. When configured, send `Authorization: Bearer YOUR_TOKEN`.
+- `/probe` returns the configured response directly from Rails through the frontend proxy.
+- `/status/404` returns a fixed status through the proxy.
 
-Redirect responses have no Location header. Browser clients may hide redirect status details. Informational 1xx responses are outside the configurable range.
+The delay range is 0–30000 ms. For deployments outside Docker, set `STATUSLAB_DATA_DIR` to a writable persistent directory on Rails. Use one Rails instance with the file-backed store. Multiple replicas require a shared transactional store.
 
-This is a testing tool. Keep it on a trusted network. Set `STATUSLAB_WRITE_TOKEN` on Rails to require a bearer token for configuration changes, and enter it under Write access token in the dashboard. Configure authentication at your reverse proxy before exposing the dashboard publicly. Use a strong `SECRET_KEY_BASE` in production.
+## Verify a production build
+
+After installing dependencies, run `cd frontend && NEXT_DIST_DIR=.next-verify npm run build`, then from the repository root run `bash scripts/verify-local.sh`. This starts isolated production processes on ports 43100 and 43101, exercises status changes, and stops them afterward. The separate build directory avoids interfering with a running development server.
