@@ -3,9 +3,7 @@ export const metadata = {title:'About StatusLab · HTTP monitoring playground', 
 const destinations = [
   {href:'/', name:'Public status page', detail:'The main endpoint monitored for its configured HTTP response.'},
   {href:'/control', name:'Control panel', detail:'Choose a response code and delay, then send a test request.'},
-  {href:'/probe', name:'Probe endpoint', detail:'A direct endpoint for monitor checks using the active response settings.'},
   {href:'/api/health', name:'Backend health', detail:'A machine readable check for the Rails connection.'},
-  {href:'/status/404', name:'Fixed 404 sample', detail:'A fixed status endpoint for checking error page handling.'},
 ];
 
 export default function AboutPage() {

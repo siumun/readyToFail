@@ -28,18 +28,6 @@ class StatusController < ActionController::API
     render json: value
   end
 
-  def probe
-    value = settings
-    sleep(value['delay_ms'] / 1000.0) if value['delay_ms'] > 0
-    respond_with_code(value['code'])
-  end
-
-  def fixed
-    code = Integer(params[:code].to_s, exception: false)
-    return render json: { error: 'Invalid status' }, status: :bad_request unless code && (200..599).cover?(code)
-    respond_with_code(code)
-  end
-
   private
 
   def settings

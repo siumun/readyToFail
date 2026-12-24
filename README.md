@@ -65,8 +65,7 @@ Codes 200 through 599 are supported. HTTP 204, 205 and 304 have no response body
 
 - `GET /api/config` returns the active code and delay.
 - `PUT /api/config` accepts JSON such as `{"code":503,"delay_ms":500}`. When configured, send `Authorization: Bearer YOUR_TOKEN`.
-- `/probe` returns the configured response directly from Rails through the frontend proxy.
-- `/status/404` returns a fixed status through the proxy.
+- The public status page is served at `/`. Internal backend routes are not exposed through public probe or arbitrary status-code paths.
 
 The delay range is 0–30000 ms. For deployments outside Docker, set `STATUSLAB_DATA_DIR` to a writable persistent directory on Rails. Use one Rails instance with the file-backed store. Multiple replicas require a shared transactional store.
 

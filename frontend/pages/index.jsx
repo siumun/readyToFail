@@ -24,7 +24,7 @@ export default function PublicStatus({code, message}) {
   return <>
     <Head><title>{code} {message} · StatusLab</title><meta name="viewport" content="width=device-width, initial-scale=1"/></Head>
     <div className={'public ' + (healthy ? 'healthy' : 'failure')}>
-      <div className="top"><div className="brand"><span className="mark">∿</span> StatusLab</div><nav className="siteNav" aria-label="Main navigation"><a href="/">Home</a><a href="/control">Control panel</a><a href="/probe">Probe</a><a href="/api/health">Health</a><a href="/about">About</a></nav><span className="live"><i/> Live endpoint</span></div>
+      <div className="top"><div className="brand"><span className="mark">∿</span> StatusLab</div><nav className="siteNav" aria-label="Main navigation"><a href="/">Home</a><a href="/control">Control panel</a><a href="/about">About</a></nav><span className="live"><i/> Live endpoint</span></div>
       <main>
         <div className="visual" aria-hidden="true"><div className="orbit outer"/><div className="orbit inner"/><div className="core"><svg viewBox="0 0 48 48" fill="none"><path d="M5 25h10l5-14 8 27 6-17 4 4h5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg></div></div>
         <div className="kicker">HTTP RESPONSE</div>
