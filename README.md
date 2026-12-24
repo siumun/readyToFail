@@ -20,7 +20,7 @@ On the backend, set `RAILS_ENV=production`, `SECRET_KEY_BASE`, `STATUSLAB_WRITE_
 
 The frontend builds on startup if its production build is missing. Keep the build command above configured to avoid rebuilding during startup. After deployment, open `/control` on the frontend URL.
 
-StatusLab lets you change the real HTTP response of a public website from a control panel. Rails stores the selected status and delay. Next.js renders the public page using that configuration. `/admin/login` is linked from the control panel header, omitted from the main navigation, and excluded from indexing via `robots.txt` and noindex metadata. After signing in, `/admin` shows the backend health check. Admin sessions expire after 12 hours.
+StatusLab lets you change the real HTTP response of a public website from a control panel. Rails stores the selected status and delay. Next.js renders the public page using that configuration. The admin sign-in page is not linked in the public interface and is excluded from indexing via `robots.txt` and noindex metadata. After signing in, `/admin` shows the backend health check. Admin sessions expire after 12 hours.
 
 ## Publish with Docker
 

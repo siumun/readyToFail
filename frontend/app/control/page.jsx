@@ -66,7 +66,7 @@ export default function Home() {
       <div className="sideBottom"><span className="sideDot"/> HTTP playground</div>
     </aside>
     <main>
-      <header><div className="crumb">Workspace <span>/</span> Control panel</div><div className="headerActions"><a className="adminEntry" href="/admin/login">Admin sign in</a><div className="tag"><span/> Test environment</div></div></header>
+      <header><div className="crumb">Workspace <span>/</span> Control panel</div><div className="headerActions"><div className="tag"><span/> Test environment</div></div></header>
       <div className="content">
         <div className="eyebrow">MONITORING TOOLKIT</div>
         <h1>HTTP control panel</h1>
