@@ -17,6 +17,9 @@ services:
     build: ./frontend
     environment:
       RAILS_URL: http://backend:3001
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+      STATUSLAB_WRITE_TOKEN: ${STATUSLAB_WRITE_TOKEN}
     ports:
       - "3000:3000"
     depends_on:

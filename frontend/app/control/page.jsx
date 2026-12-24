@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const codes = [200, 201, 204, 301, 302, 400, 401, 403, 404, 408, 429, 500, 502, 503, 504];
 const names = {200:'OK',201:'Created',204:'No Content',301:'Moved Permanently',302:'Found',400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found',408:'Request Timeout',429:'Too Many Requests',500:'Internal Server Error',502:'Bad Gateway',503:'Service Unavailable',504:'Gateway Timeout'};
@@ -16,16 +16,29 @@ function Icon({name, size=20}) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>;
 }
 export default function Home() {
-  const [active,setActive] = useState({code:200,delay_ms:0});
+  const [active,setActive] = useState(null);
+  const [connectionError,setConnectionError] = useState('');
   const [code,setCode] = useState(200), [delay,setDelay] = useState(0);
   const [custom,setCustom] = useState(''), [notice,setNotice] = useState('');
   const [busy,setBusy] = useState(false), [testing,setTesting] = useState(false);
   const [results,setResults] = useState([]), [origin,setOrigin] = useState('');
   const [token,setToken] = useState('');
+  const refresh = useCallback(async () => {
+    setConnectionError('');
+    try {
+      const response = await fetch('/api/config', {cache:'no-store'});
+      const value = await response.json();
+      if (!response.ok) throw Error(value.error || 'Cannot reach Rails.');
+      setActive(value); setCode(value.code); setDelay(value.delay_ms);
+    } catch (error) {
+      setActive(null);
+      setConnectionError(error.message || 'Cannot reach Rails.');
+    }
+  }, []);
   useEffect(() => {
     setOrigin(window.location.origin);
-    fetch('/api/config', {cache:'no-store'}).then(r => {if(!r.ok) throw Error(); return r.json()}).then(v => {setActive(v);setCode(v.code);setDelay(v.delay_ms)}).catch(() => setNotice('Cannot reach Rails. Check that the backend is running.'));
-  },[]);
+    refresh();
+  }, [refresh]);
   async function apply(e) {
     e.preventDefault(); setBusy(true); setNotice('');
     try {
@@ -53,11 +66,16 @@ export default function Home() {
       <div className="sideBottom"><span className="sideDot"/> HTTP playground</div>
     </aside>
     <main>
-      <header><div className="crumb">Workspace <span>/</span> Control panel</div><div className="tag"><span/> Test environment</div></header>
+      <header><div className="crumb">Workspace <span>/</span> Control panel</div><div className="headerActions"><a className="adminEntry" href="/admin/login">Admin sign in</a><div className="tag"><span/> Test environment</div></div></header>
       <div className="content">
         <div className="eyebrow">MONITORING TOOLKIT</div>
         <h1>HTTP control panel</h1>
         <p className="intro">Change the public website response and verify how your monitoring tools react.</p>
+        {connectionError && <div className="connectionAlert" role="alert">
+          <strong>Backend connection unavailable</strong>
+          <p>{connectionError}</p>
+          <button className="copy" onClick={refresh}>Retry connection</button>
+        </div>}
         <section className="endpoint">
           <div className="endpointIcon"><Icon name="globe" size={24}/></div>
           <div className="endpointInfo"><div className="smallLabel">PUBLIC WEBSITE</div><div className="url">{origin || 'http://localhost:3000'}/</div></div>
@@ -78,16 +96,18 @@ export default function Home() {
               <label htmlFor="delay">Response delay</label>
               <div className="inputUnit"><input id="delay" type="number" min="0" max="30000" required value={delay} onChange={e=>setDelay(e.target.value)}/><span>ms</span></div>
               <details><summary>Write access token</summary><input type="password" aria-label="Write access token" placeholder="Only if configured" value={token} onChange={e=>setToken(e.target.value)}/></details>
-              <button className="primary" disabled={busy}>{busy?'Saving…':'Apply configuration'}</button>
+              <button className="primary" disabled={busy || !active}>{busy?'Saving…':'Apply configuration'}</button>
             </form>
           </section>
           <section className="card">
-            <div className="cardHeading"><span className="iconBox"><Icon name="pulse"/></span><div><h2>Live response</h2><p>Current behavior of the probe endpoint.</p></div></div>
+            <div className="cardHeading"><span className="iconBox"><Icon name="pulse"/></span><div><h2>Live response</h2><p>Current behavior of the public website.</p></div></div>
             <div className="preview">
               <div className="smallLabel">ACTIVE STATUS</div>
-              <div className="statusLine"><strong>{active.code}</strong><span className={'badge '+tone(active.code)}><i/>{label(active.code)}</span></div>
-              <div className="statusName">{names[active.code] || 'Custom status'}</div>
-              <div className="delayLine"><Icon name="clock" size={16}/> {active.delay_ms} ms delay</div>
+              {active ? <>
+                <div className="statusLine"><strong>{active.code}</strong><span className={'badge '+tone(active.code)}><i/>{label(active.code)}</span></div>
+                <div className="statusName">{names[active.code] || 'Custom status'}</div>
+                <div className="delayLine"><Icon name="clock" size={16}/> {active.delay_ms} ms delay</div>
+              </> : <div className="statusName">Waiting for backend configuration</div>}
             </div>
             <button className="secondary" disabled={testing} onClick={test}><Icon name="play" size={16}/> {testing?'Sending request…':'Send test request'}</button>
           </section>
@@ -98,5 +118,9 @@ export default function Home() {
         {notice && <div className="notice" role="status">{notice}</div>}
       </div>
     </main>
+    <style jsx>{`
+      .connectionAlert{background:#fff4df;border:1px solid #ebd2a2;border-radius:12px;padding:16px 18px;margin-bottom:20px;color:#704b15}
+      .connectionAlert p{font-size:14px;margin:6px 0 12px}
+    `}</style>
   </div>;
 }

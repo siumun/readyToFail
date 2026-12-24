@@ -10,15 +10,17 @@ Create two services from this repository in the same region.
 | Runtime | Node | Ruby |
 | Root directory | `frontend` | `backend` |
 | Build command | `npm ci && npm run build` | `bundle install` |
-| Start command | `npm run start` | `bundle exec ruby bin/rails server -b 0.0.0.0 -p 3001` |
+| Start command | `npm run start` | `bundle exec ruby bin/rails server -b 0.0.0.0 -p ${PORT:-3001}` |
 
 Set `NODE_VERSION=22` and `RAILS_URL` to the backend's internal HTTP address on the frontend. Use `/control` as the frontend health check path.
 
-On the backend, set `RAILS_ENV=production`, `SECRET_KEY_BASE`, `STATUSLAB_WRITE_TOKEN`, and `STATUSLAB_DATA_DIR`. Attach a persistent disk and set `STATUSLAB_DATA_DIR` to its mount path to retain settings across deploys.
+For example, if Render shows the backend's internal address as `readytofail-back:3001`, set `RAILS_URL=http://readytofail-back:3001`. Use the exact host and port shown in Render. Both services must be in the same region. Visit `/api/health` on the frontend to check the connection.
+
+On the backend, set `RAILS_ENV=production`, `SECRET_KEY_BASE`, `STATUSLAB_WRITE_TOKEN`, and `STATUSLAB_DATA_DIR`. Attach a persistent disk and set `STATUSLAB_DATA_DIR` to its mount path to retain settings across deploys. `/admin/login` uses `ADMIN_PASSWORD` when set and otherwise uses `STATUSLAB_WRITE_TOKEN`. Local development defaults to `admin`. Set `ADMIN_SESSION_SECRET` on the frontend to a long random secret to sign admin sessions independently of the backend write token.
 
 The frontend builds on startup if its production build is missing. Keep the build command above configured to avoid rebuilding during startup. After deployment, open `/control` on the frontend URL.
 
-StatusLab lets you change the real HTTP response of a public website from a control panel. Rails stores the selected status and delay. Next.js renders the public page using that configuration.
+StatusLab lets you change the real HTTP response of a public website from a control panel. Rails stores the selected status and delay. Next.js renders the public page using that configuration. `/admin/login` is linked from the control panel header, omitted from the main navigation, and excluded from indexing via `robots.txt` and noindex metadata. After signing in, `/admin` shows the backend health check. Admin sessions expire after 12 hours.
 
 ## Publish with Docker
 
@@ -51,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000/control` for controls and `http://localhost:3000/` for the public response. Set `RAILS_URL` on the Next.js server to change the Rails address. Set `STATUSLAB_WRITE_TOKEN` on Rails to require a token for changes in development too. Production requires both this token and `SECRET_KEY_BASE`.
+Open `http://localhost:3000/` for the public response and navigation, or `http://localhost:3000/control` for controls. Set `RAILS_URL` on the Next.js server to change the Rails address. Set `STATUSLAB_WRITE_TOKEN` on Rails to require a token for changes in development too. Production requires both this token and `SECRET_KEY_BASE`. The admin login defaults to `admin` in local development; configure `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` on the frontend for deployment.
 
 ## Behavior
 
