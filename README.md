@@ -14,7 +14,7 @@ Create two services from this repository in the same region.
 
 Set `NODE_VERSION=22` and `RAILS_URL` to the backend's internal HTTP address on the frontend. Use `/control` as the frontend health check path.
 
-For example, if Render shows the backend's internal address as `readytofail-back:3001`, set `RAILS_URL=http://readytofail-back:3001`. Use the exact host and port shown in Render. Both services must be in the same region. Visit `/api/health` on the frontend to check the connection.
+For example, if Render shows the backend's internal address as `readytofail-back:3001`, set `RAILS_URL=http://readytofail-back:3001`. Use the exact host and port shown in Render. Both services must be in the same region. Use `/control` as the frontend health check path.
 
 On the backend, set `RAILS_ENV=production`, `SECRET_KEY_BASE`, `STATUSLAB_WRITE_TOKEN`, and `STATUSLAB_DATA_DIR`. Attach a persistent disk and set `STATUSLAB_DATA_DIR` to its mount path to retain settings across deploys. `/admin/login` uses `ADMIN_PASSWORD` when set and otherwise uses `STATUSLAB_WRITE_TOKEN`. Local development defaults to `admin`. Set `ADMIN_SESSION_SECRET` on the frontend to a long random secret to sign admin sessions independently of the backend write token.
 

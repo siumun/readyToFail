@@ -1,9 +1,8 @@
-export const metadata = {title:'About StatusLab · HTTP monitoring playground', description:'Explore StatusLab pages and HTTP monitoring test endpoints.'};
+export const metadata = {title:'About StatusLab · HTTP monitoring playground', description:'Explore the StatusLab status page and control panel.'};
 
 const destinations = [
   {href:'/', name:'Public status page', detail:'The main endpoint monitored for its configured HTTP response.'},
   {href:'/control', name:'Control panel', detail:'Choose a response code and delay, then send a test request.'},
-  {href:'/api/health', name:'Backend health', detail:'A machine readable check for the Rails connection.'},
 ];
 
 export default function AboutPage() {
@@ -12,7 +11,7 @@ export default function AboutPage() {
     <section className="directoryContent">
       <div className="directoryEyebrow">MONITORING TOOLKIT</div>
       <h1>Explore StatusLab</h1>
-      <p>Quick links to the website, response controls, and monitor check endpoints.</p>
+      <p>Quick links to the website and response controls.</p>
       <div className="destinationGrid">{destinations.map(item=><a className="destinationCard" href={item.href} key={item.href}><strong>{item.name}<span>↗</span></strong><small>{item.href}</small><p>{item.detail}</p></a>)}</div>
     </section>
   </main>;

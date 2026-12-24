@@ -5,9 +5,8 @@ if (!process.argv.includes('--run')) {
   process.exit(1);
 }
 const base = process.env.BASE_URL || 'http://localhost:3000';
-const health = await fetch(base + '/api/health');
-assert.equal(health.status, 200, 'Backend connection health');
-assert.equal((await health.json()).backend, 'connected');
+const controlPage = await fetch(base + '/control');
+assert.equal(controlPage.status, 200, 'Control page health');
 const headers = {'Content-Type':'application/json'};
 if (process.env.STATUSLAB_WRITE_TOKEN) headers.Authorization = 'Bearer ' + process.env.STATUSLAB_WRITE_TOKEN;
 const initialResponse = await fetch(base + '/api/config');

@@ -25,7 +25,7 @@ export default async function AdminPage() {
         <div><strong>{health.status === 'ok' ? 'Backend connected' : 'Backend unavailable'}</strong><span>HTTP {health.httpStatus || 503} · {health.backend || 'Health check failed'}</span></div>
       </div>
       {health.error && <p className="adminError">{health.error}</p>}
-      <div className="adminActions"><a className="adminButton" href="/api/health" target="_blank" rel="noreferrer">Open health endpoint</a><form action="/api/admin/logout" method="post"><button className="adminSecondary">Sign out</button></form></div>
+      <div className="adminActions"><form action="/api/admin/logout" method="post"><button className="adminSecondary">Sign out</button></form></div>
       <a className="adminBack" href="/control">← Back to control panel</a>
     </section>
   </main>;
